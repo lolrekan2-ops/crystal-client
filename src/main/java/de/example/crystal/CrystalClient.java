@@ -22,6 +22,7 @@ public class CrystalClient implements ClientModInitializer {
             while (menuKey.wasPressed()) {
                 client.setScreen(new MenuScreen());
             }
+            Binds.tick(client);
             Cheats.tick(client);
         });
 

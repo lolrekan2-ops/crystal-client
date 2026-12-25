@@ -16,8 +16,12 @@ public final class ServerCheats {
     public static void apply(ServerPlayerEntity player) {
         if (player == null) return;
 
-        effect(player, Config.Toggle.SPEED, StatusEffects.SPEED, 2);
-        effect(player, Config.Toggle.JUMP, StatusEffects.JUMP_BOOST, 2);
+        effect(player, Config.Toggle.SPEED, StatusEffects.SPEED, Config.Value.SPEED_LEVEL.value - 1);
+        effect(player, Config.Toggle.JUMP, StatusEffects.JUMP_BOOST, Config.Value.JUMP_LEVEL.value - 1);
+        effect(player, Config.Toggle.HASTE, StatusEffects.HASTE, Config.Value.HASTE_LEVEL.value - 1);
+        effect(player, Config.Toggle.STRENGTH, StatusEffects.STRENGTH, Config.Value.STRENGTH_LEVEL.value - 1);
+        effect(player, Config.Toggle.REGEN, StatusEffects.REGENERATION, 1);
+        effect(player, Config.Toggle.RESISTANCE, StatusEffects.RESISTANCE, 1);
         effect(player, Config.Toggle.NIGHT_VISION, StatusEffects.NIGHT_VISION, 0);
         effect(player, Config.Toggle.FIRE, StatusEffects.FIRE_RESISTANCE, 0);
         effect(player, Config.Toggle.WATER, StatusEffects.WATER_BREATHING, 0);
@@ -25,13 +29,18 @@ public final class ServerCheats {
         boolean survival = !player.isCreative() && !player.isSpectator();
         if (Config.Toggle.FLY.on) {
             active.add(Config.Toggle.FLY);
-            if (!player.getAbilities().allowFlying) {
+            float speed = 0.05f * Config.Value.FLY_SPEED.value;
+            if (!player.getAbilities().allowFlying || player.getAbilities().getFlySpeed() != speed) {
                 player.getAbilities().allowFlying = true;
+                player.getAbilities().setFlySpeed(speed);
                 player.sendAbilitiesUpdate();
             }
-        } else if (active.remove(Config.Toggle.FLY) && survival) {
-            player.getAbilities().allowFlying = false;
-            player.getAbilities().flying = false;
+        } else if (active.remove(Config.Toggle.FLY)) {
+            player.getAbilities().setFlySpeed(0.05f);
+            if (survival) {
+                player.getAbilities().allowFlying = false;
+                player.getAbilities().flying = false;
+            }
             player.sendAbilitiesUpdate();
         }
 
@@ -45,7 +54,11 @@ public final class ServerCheats {
         if (toggle.on) {
             active.add(toggle);
             StatusEffectInstance current = player.getStatusEffect(type);
-            if (current == null || current.getDuration() < 220) {
+            if (current != null && current.getAmplifier() > level) {
+                player.removeStatusEffect(type);
+                current = null;
+            }
+            if (current == null || current.getAmplifier() < level || current.getDuration() < 220) {
                 player.addStatusEffect(new StatusEffectInstance(type, 400, level, false, false));
             }
         } else if (active.remove(toggle)) {

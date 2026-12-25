@@ -18,6 +18,7 @@ import net.minecraft.util.math.Vec3d;
 /** Automatik-Funktionen. Laufen ausschließlich in einer eigenen Singleplayer-Welt. */
 public final class Cheats {
     private static int cooldown = 0;
+    private static int totemWait = 0;
 
     public static boolean allowed(MinecraftClient client) {
         // isRemote() ist true, sobald die Welt im LAN geöffnet wurde
@@ -45,6 +46,11 @@ public final class Cheats {
     }
 
     private static void totem(MinecraftClient client, ClientPlayerEntity player) {
+        if (player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) {
+            totemWait = 0;
+            return;
+        }
+        if (totemWait++ < Config.Value.TOTEM_DELAY.value) return;
         if (player.currentScreenHandler != player.playerScreenHandler) return;
         if (!player.currentScreenHandler.getCursorStack().isEmpty()) return;
         if (player.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING)) return;
@@ -62,11 +68,12 @@ public final class Cheats {
     /** Pro Durchlauf eine Aktion: erst leeres Ackerland bepflanzen, sonst reife Pflanze ernten. */
     private static void farm(MinecraftClient client, ClientPlayerEntity player) {
         BlockPos center = player.getBlockPos();
+        int range = Config.Value.FARM_RANGE.value;
         int seedSlot = findSeed(player.getInventory());
         BlockPos ripe = null;
 
-        for (BlockPos pos : BlockPos.iterate(center.add(-3, -1, -3), center.add(3, 1, 3))) {
-            if (player.getEyePos().squaredDistanceTo(Vec3d.ofCenter(pos)) > 16) continue;
+        for (BlockPos pos : BlockPos.iterate(center.add(-range, -1, -range), center.add(range, 1, range))) {
+            if (player.getEyePos().squaredDistanceTo(Vec3d.ofCenter(pos)) > range * range + 1) continue;
             BlockState state = client.world.getBlockState(pos);
             BlockPos below = pos.down();
 
@@ -76,7 +83,7 @@ public final class Cheats {
                         Vec3d.ofCenter(below).add(0, 0.5, 0), Direction.UP, below, false);
                 client.interactionManager.interactBlock(player, Hand.MAIN_HAND, hit);
                 player.swingHand(Hand.MAIN_HAND);
-                cooldown = 4;
+                cooldown = Config.Value.FARM_DELAY.value;
                 return;
             }
             if (ripe == null && state.getBlock() instanceof CropBlock crop && crop.isMature(state)) {
@@ -87,7 +94,7 @@ public final class Cheats {
         if (ripe != null) {
             client.interactionManager.attackBlock(ripe, Direction.UP);
             player.swingHand(Hand.MAIN_HAND);
-            cooldown = 4;
+            cooldown = Config.Value.FARM_DELAY.value;
         }
     }
 

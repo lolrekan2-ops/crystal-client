@@ -29,11 +29,13 @@ public final class Hud {
         if (Config.Toggle.COORDS.on) {
             y = line(context, client, "XYZ " + player.getBlockPos().toShortString(), y, 0xFFFFFFFF);
         }
+        int cheats = 0;
         for (Config.Toggle t : Config.Toggle.values()) {
-            if (t.category == Config.Category.CHEATS && t.on) {
-                String state = Cheats.allowed(client) ? "" : " [gesperrt]";
-                y = line(context, client, t.label + state, y, Config.accent());
-            }
+            if (t.category.cheat && t.on) cheats++;
+        }
+        if (cheats > 0) {
+            String state = Cheats.allowed(client) ? " aktiv" : " gesperrt";
+            y = line(context, client, "Cheats: " + cheats + state, y, Config.accent());
         }
         if (Config.Toggle.ITEMS.on) {
             y += 2;
