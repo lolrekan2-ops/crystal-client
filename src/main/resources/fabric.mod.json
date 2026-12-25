@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "crystalclient",
+  "version": "1.0.0",
+  "name": "Crystal Client",
+  "environment": "client",
+  "entrypoints": { "client": ["de.example.crystal.CrystalClient"] },
+  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.18.1", "fabric-api": "*", "java": ">=21" }
+}
