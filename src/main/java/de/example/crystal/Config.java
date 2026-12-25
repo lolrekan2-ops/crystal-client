@@ -14,8 +14,16 @@ public final class Config {
     public enum Category { CHEATS, HUD, VISUALS }
 
     public enum Toggle {
-        AUTO_TOTEM(Category.CHEATS, "AutoTotem (nur Singleplayer)", false),
-        AUTO_FARM(Category.CHEATS, "AutoFarm (nur Singleplayer)", false),
+        AUTO_TOTEM(Category.CHEATS, "AutoTotem", false),
+        AUTO_FARM(Category.CHEATS, "AutoFarm", false),
+        FLY(Category.CHEATS, "Fliegen", false),
+        SPEED(Category.CHEATS, "Speed", false),
+        JUMP(Category.CHEATS, "Hochsprung", false),
+        NO_FALL(Category.CHEATS, "NoFall", false),
+        NIGHT_VISION(Category.CHEATS, "Nachtsicht", false),
+        FIRE(Category.CHEATS, "Feuerschutz", false),
+        WATER(Category.CHEATS, "Wasseratmung", false),
+        AUTO_SPRINT(Category.CHEATS, "AutoSprint", false),
         ITEMS(Category.HUD, "Item-Zähler", true),
         ARMOR(Category.HUD, "Rüstung", true),
         INFO(Category.HUD, "FPS und Ping", true),

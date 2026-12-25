@@ -32,7 +32,7 @@ public final class Hud {
         for (Config.Toggle t : Config.Toggle.values()) {
             if (t.category == Config.Category.CHEATS && t.on) {
                 String state = Cheats.allowed(client) ? "" : " [gesperrt]";
-                y = line(context, client, t.name().replace('_', ' ') + state, y, Config.accent());
+                y = line(context, client, t.label + state, y, Config.accent());
             }
         }
         if (Config.Toggle.ITEMS.on) {

@@ -29,7 +29,16 @@ public final class Cheats {
     public static void tick(MinecraftClient client) {
         ClientPlayerEntity player = client.player;
         if (player == null || client.world == null || client.interactionManager == null) return;
-        if (!allowed(client) || player.isSpectator() || client.currentScreen != null) return;
+        if (!allowed(client)) return;
+        // Läuft über den eingebauten Server der eigenen Welt
+        var server = client.getServer();
+        var uuid = player.getUuid();
+        server.execute(() -> ServerCheats.apply(server.getPlayerManager().getPlayer(uuid)));
+
+        if (player.isSpectator() || client.currentScreen != null) return;
+        if (Config.Toggle.AUTO_SPRINT.on && client.options.forwardKey.isPressed() && !player.isSneaking()) {
+            player.setSprinting(true);
+        }
 
         if (Config.Toggle.AUTO_TOTEM.on) totem(client, player);
         if (Config.Toggle.AUTO_FARM.on && --cooldown <= 0) farm(client, player);

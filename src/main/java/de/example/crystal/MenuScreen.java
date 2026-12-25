@@ -2,13 +2,12 @@ package de.example.crystal;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 public class MenuScreen extends Screen {
-    private static final int WIDTH = 300;
-    private static final int HEIGHT = 170;
+    private static final int WIDTH = 360;
+    private static final int HEIGHT = 222;
+    private static final int SIDE = 86;
     private static Config.Category selected = Config.Category.CHEATS;
 
     public MenuScreen() {
@@ -20,58 +19,57 @@ public class MenuScreen extends Screen {
         int left = (width - WIDTH) / 2;
         int top = (height - HEIGHT) / 2;
 
-        int y = top + 30;
+        int y = top + 34;
         for (Config.Category category : Config.Category.values()) {
             String name = category.name().charAt(0) + category.name().substring(1).toLowerCase();
-            ButtonWidget tab = ButtonWidget.builder(Text.literal(name), button -> {
+            addDrawableChild(new Card(left + 6, y, SIDE - 12, 22, () -> name,
+                    () -> category == selected, true, () -> {
                 selected = category;
                 clearAndInit();
-            }).dimensions(left + 8, y, 70, 20).build();
-            tab.active = category != selected;
-            addDrawableChild(tab);
-            y += 24;
+            }));
+            y += 26;
         }
 
-        y = top + 30;
+        int cardWidth = (WIDTH - SIDE - 18) / 2;
+        int index = 0;
         for (Config.Toggle toggle : Config.Toggle.values()) {
             if (toggle.category != selected) continue;
-            addDrawableChild(ButtonWidget.builder(label(toggle), button -> {
+            addDrawableChild(new Card(cardX(left, index, cardWidth), top + 34 + (index / 2) * 32, cardWidth, 28,
+                    () -> toggle.label, () -> toggle.on, false, () -> {
                 toggle.on = !toggle.on;
-                button.setMessage(label(toggle));
                 Config.save();
-            }).dimensions(left + 90, y, 202, 20).build());
-            y += 24;
+            }));
+            index++;
         }
 
         if (selected == Config.Category.VISUALS) {
-            addDrawableChild(ButtonWidget.builder(colorLabel(), button -> {
+            addDrawableChild(new Card(cardX(left, index, cardWidth), top + 34 + (index / 2) * 32, cardWidth, 28,
+                    () -> "Farbe: " + Config.COLOR_NAMES[Config.color], null, false, () -> {
                 Config.color = (Config.color + 1) % Config.COLORS.length;
-                button.setMessage(colorLabel());
                 Config.save();
-            }).dimensions(left + 90, y, 202, 20).build());
+            }));
         }
+    }
+
+    private static int cardX(int left, int index, int cardWidth) {
+        return left + SIDE + 6 + (index % 2) * (cardWidth + 6);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int left = (width - WIDTH) / 2;
         int top = (height - HEIGHT) / 2;
-        context.fill(left, top, left + WIDTH, top + HEIGHT, 0xE0101018);
-        context.fill(left, top, left + WIDTH, top + 22, 0xFF1C1C28);
-        context.fill(left, top + 22, left + WIDTH, top + 24, Config.accent());
-        context.fill(left + 83, top + 24, left + 84, top + HEIGHT, 0xFF2A2A38);
-        context.drawTextWithShadow(textRenderer, "Crystal Client", left + 8, top + 7, Config.accent());
+        Card.rounded(context, left - 1, top - 1, WIDTH + 2, HEIGHT + 2, Config.accent());
+        Card.rounded(context, left, top, WIDTH, HEIGHT, 0xF5121219);
+        context.fill(left, top + 27, left + WIDTH, top + 28, 0xFF2A2A3A);
+        context.fill(left + SIDE, top + 28, left + SIDE + 1, top + HEIGHT - 2, 0xFF2A2A3A);
+        context.drawTextWithShadow(textRenderer, "CRYSTAL CLIENT", left + 10, top + 10, Config.accent());
+        context.drawTextWithShadow(textRenderer, "v2.1", left + WIDTH - 30, top + 10, 0xFF70708A);
+
+        boolean allowed = client != null && Cheats.allowed(client);
+        context.drawTextWithShadow(textRenderer, allowed ? "Singleplayer: Cheats aktiv" : "Server/LAN: Cheats gesperrt",
+                left + SIDE + 8, top + HEIGHT - 13, allowed ? 0xFF55FF88 : 0xFFFF6666);
         super.render(context, mouseX, mouseY, delta);
-    }
-
-    private static Text label(Config.Toggle toggle) {
-        return Text.literal(toggle.label + ": ")
-                .append(Text.literal(toggle.on ? "AN" : "AUS")
-                        .formatted(toggle.on ? Formatting.GREEN : Formatting.RED));
-    }
-
-    private static Text colorLabel() {
-        return Text.literal("Farbe: " + Config.COLOR_NAMES[Config.color]);
     }
 
     @Override
