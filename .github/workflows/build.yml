@@ -1,5 +1,10 @@
 name: build
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +22,14 @@ jobs:
         with:
           name: crystal-client
           path: build/libs/*.jar
+      - name: JAR in den Branch "builds" legen
+        run: |
+          cp build/libs/crystal-client-*.jar /tmp/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan builds
+          git rm -rfq .
+          cp /tmp/crystal-client-*.jar .
+          git add crystal-client-*.jar
+          git commit -qm "Fertige JAR"
+          git push -f origin builds
