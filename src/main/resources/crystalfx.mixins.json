@@ -3,6 +3,6 @@
   "package": "de.crystalfx.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": ["CrystalMixin", "FireMixin", "ModelMixin", "SkyMixin", "FogMixin", "TimeMixin", "WeatherMixin",
-    "HurtCamMixin", "ParticleMixin", "HandMixin", "CrosshairMixin", "MouseMixin"],
+    "HurtCamMixin", "ParticleMixin", "HandMixin", "CrosshairMixin", "MouseMixin", "TotemMixin", "ZoomMixin", "CullMixin", "BlockParticleMixin"],
   "injectors": { "defaultRequire": 1 }
 }

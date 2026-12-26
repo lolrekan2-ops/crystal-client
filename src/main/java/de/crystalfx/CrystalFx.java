@@ -10,11 +10,16 @@ import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class CrystalFx implements ClientModInitializer {
+    public static KeyBinding zoom;
+
     @Override
     public void onInitializeClient() {
+        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("crystalfx", "main"));
+        zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.crystalfx.zoom", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, category));
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.crystalfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
-                KeyBinding.Category.create(Identifier.of("crystalfx", "main"))));
+                category));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menu.wasPressed()) client.setScreen(new MenuScreen());
         });

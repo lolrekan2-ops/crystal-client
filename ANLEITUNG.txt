@@ -1,4 +1,4 @@
-CrystalFX 1.0.0 - Minecraft 1.21.11 (Fabric)
+CrystalFX 1.1.0 - Minecraft 1.21.11 (Fabric)
 
 WICHTIG: Dieser Code wurde noch nicht kompiliert und nicht im Spiel getestet.
 

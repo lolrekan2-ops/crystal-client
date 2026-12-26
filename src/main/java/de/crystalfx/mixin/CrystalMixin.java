@@ -37,7 +37,7 @@ public class CrystalMixin {
     private void cfx$tint(OrderedRenderCommandQueue queue, Model<?> model, Object state, MatrixStack matrices, RenderLayer layer,
                           int light, int overlay, int outline, ModelCommandRenderer.CrumblingOverlayCommand crumbling) {
         Config c = Config.get;
-        int color = c.crystalColor ? 0xFF000000 | (c.crystalR << 16) | (c.crystalG << 8) | c.crystalB : -1;
+        int color = c.crystalRainbow ? Config.rainbow() : c.crystalColor ? Config.rgb(c.crystalR, c.crystalG, c.crystalB) : -1;
         queue.submitModel((Model<Object>) model, state, matrices, layer, light, overlay, color, (Sprite) null, outline, crumbling);
     }
 

@@ -24,13 +24,13 @@ jobs:
       - name: Ergebnis in eigenen Branch legen
         if: always()
         run: |
-          if ls build/libs/crystalfx-1.0.0.jar >/dev/null 2>&1; then cp build/libs/crystalfx-1.0.0.jar /tmp/out.jar; fi
+          if ls build/libs/crystalfx-1.1.0.jar >/dev/null 2>&1; then cp build/libs/crystalfx-1.1.0.jar /tmp/out.jar; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -q --orphan crystalfx-builds-1.21.11
           git rm -rfq .
-          if [ -f /tmp/out.jar ]; then cp /tmp/out.jar crystalfx-1.0.0.jar; fi
+          if [ -f /tmp/out.jar ]; then cp /tmp/out.jar crystalfx-1.1.0.jar; fi
           tail -n 250 /tmp/build.log > build.log
-          git add -f build.log $(ls crystalfx-1.0.0.jar 2>/dev/null)
+          git add -f build.log $(ls crystalfx-1.1.0.jar 2>/dev/null)
           git commit -qm "Build-Ergebnis"
           git push -f origin crystalfx-builds-1.21.11

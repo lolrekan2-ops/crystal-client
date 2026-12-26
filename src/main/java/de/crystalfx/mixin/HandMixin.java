@@ -20,7 +20,7 @@ public class HandMixin {
     private void cfx$lower(AbstractClientPlayerEntity player, float tick, float pitch, Hand hand, float swing, ItemStack stack,
                            float equip, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         float down = stack.isOf(Items.SHIELD) ? Config.get.shieldLower
-                : hand == Hand.OFF_HAND ? Config.get.offhandLower : 0f;
+                : hand == Hand.OFF_HAND ? Config.get.offhandLower : Config.get.mainhandLower;
         matrices.translate(0f, -down, 0f);
     }
 }

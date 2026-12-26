@@ -16,6 +16,10 @@ public class ParticleMixin {
             at = @At("HEAD"), cancellable = true)
     private void cfx$boom(ParticleEffect effect, double x, double y, double z, double dx, double dy, double dz,
                           CallbackInfoReturnable<Particle> cir) {
+        if (Config.get.particles < 100 && java.util.concurrent.ThreadLocalRandom.current().nextInt(100) >= Config.get.particles) {
+            cir.setReturnValue(null);
+            return;
+        }
         if (Config.get.noExplosions
                 && (effect.getType() == ParticleTypes.EXPLOSION || effect.getType() == ParticleTypes.EXPLOSION_EMITTER)) {
             cir.setReturnValue(null);

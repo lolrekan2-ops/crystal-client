@@ -28,11 +28,33 @@ public class Config {
     // Sicht
     public boolean noHurtCam = false, noExplosions = false;
     public float shieldLower = 0f, offhandLower = 0f;
+    // Extras
+    public boolean crystalRainbow = false, crossRainbow = false;
+    public float totemSize = 1f, mainhandLower = 0f, zoom = 4f;
+    public int accent = 0xA855F7;
+    // Performance
+    public int particles = 100, itemDistance = 64, standDistance = 64, frameDistance = 64;
+    public boolean noBlockParticles = false, hideXpOrbs = false;
     // HUD
+    public boolean hudRight = false, hudBackground = true, keystrokes = false, potions = false, clock = false, direction = false, speed = false;
     public boolean fps = true, cps = true, ping = true, totems = true, crystals = true, armor = true, coords = false;
     // Fadenkreuz
     public boolean crosshair = false, crossDot = false;
     public int crossSize = 4, crossGap = 2, crossR = 0, crossG = 255, crossB = 0;
+
+    public static int rgb(int r, int g, int b) {
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    public static int rainbow() {
+        return 0xFF000000 | java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 4000) / 4000f, 0.75f, 1f);
+    }
+
+    /** Alles auf Standard zurücksetzen. */
+    public static void reset() {
+        get = new Config();
+        save();
+    }
 
     private static Config load() {
         try {
