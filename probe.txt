@@ -1,0 +1,87 @@
+  public void setAngles(net.minecraft.client.render.entity.state.EndCrystalEntityRenderState);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokespecial #122                // Method net/minecraft/client/render/entity/model/EntityModel.setAngles:(Ljava/lang/Object;)V
+       5: aload_0
+       6: getfield      #39                 // Field base:Lnet/minecraft/client/model/ModelPart;
+       9: aload_1
+      10: getfield      #128                // Field net/minecraft/client/render/entity/state/EndCrystalEntityRenderState.baseVisible:Z
+      13: putfield      #131                // Field net/minecraft/client/model/ModelPart.visible:Z
+      16: aload_1
+      17: getfield      #134                // Field net/minecraft/client/render/entity/state/EndCrystalEntityRenderState.age:F
+      20: ldc           #135                // float 3.0f
+      22: fmul
+      23: fstore_2
+      24: aload_1
+      25: getfield      #134                // Field net/minecraft/client/render/entity/state/EndCrystalEntityRenderState.age:F
+      28: invokestatic  #141                // Method net/minecraft/client/render/entity/EndCrystalEntityRenderer.getYOffset:(F)F
+      31: ldc           #142                // float 16.0f
+      33: fmul
+      34: fstore_3
+      35: aload_0
+      36: getfield      #41                 // Field outerGlass:Lnet/minecraft/client/model/ModelPart;
+      39: dup
+      40: getfield      #145                // Field net/minecraft/client/model/ModelPart.originY:F
+      43: fload_3
+      44: fconst_2
+      45: fdiv
+      46: fadd
+      47: putfield      #145                // Field net/minecraft/client/model/ModelPart.originY:F
+      50: aload_0
+      51: getfield      #41                 // Field outerGlass:Lnet/minecraft/client/model/ModelPart;
+      54: getstatic     #151                // Field net/minecraft/util/math/RotationAxis.POSITIVE_Y:Lnet/minecraft/util/math/RotationAxis;
+      57: fload_2
+      58: invokeinterface #155,  2          // InterfaceMethod net/minecraft/util/math/RotationAxis.rotationDegrees:(F)Lorg/joml/Quaternionf;
+      63: ldc           #156                // float 1.0471976f
+      65: getstatic     #158                // Field field_52906:F
+      68: fconst_0
+      69: getstatic     #158                // Field field_52906:F
+      72: invokevirtual #164                // Method org/joml/Quaternionf.rotateAxis:(FFFF)Lorg/joml/Quaternionf;
+      75: invokevirtual #168                // Method net/minecraft/client/model/ModelPart.rotate:(Lorg/joml/Quaternionf;)V
+      78: aload_0
+      79: getfield      #43                 // Field innerGlass:Lnet/minecraft/client/model/ModelPart;
+      82: new           #160                // class org/joml/Quaternionf
+      85: dup
+      86: invokespecial #169                // Method org/joml/Quaternionf."<init>":()V
+      89: ldc           #156                // float 1.0471976f
+      91: getstatic     #158                // Field field_52906:F
+      94: fconst_0
+      95: getstatic     #158                // Field field_52906:F
+      98: invokevirtual #172                // Method org/joml/Quaternionf.setAngleAxis:(FFFF)Lorg/joml/Quaternionf;
+     101: fload_2
+     102: ldc           #173                // float 0.017453292f
+     104: fmul
+     105: invokevirtual #176                // Method org/joml/Quaternionf.rotateY:(F)Lorg/joml/Quaternionf;
+     108: invokevirtual #168                // Method net/minecraft/client/model/ModelPart.rotate:(Lorg/joml/Quaternionf;)V
+     111: aload_0
+     112: getfield      #46                 // Field cube:Lnet/minecraft/client/model/ModelPart;
+     115: new           #160                // class org/joml/Quaternionf
+     118: dup
+  public abstract <S> void submitModel(net.minecraft.client.model.Model<? super S>, S, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, int, net.minecraft.client.texture.Sprite, int, net.minecraft.client.render.command.ModelCommandRenderer$CrumblingOverlayCommand);
+  public default <S> void submitModel(net.minecraft.client.model.Model<? super S>, S, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, int, net.minecraft.client.render.command.ModelCommandRenderer$CrumblingOverlayCommand);
+  public default void submitModelPart(net.minecraft.client.model.ModelPart, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, net.minecraft.client.texture.Sprite);
+  public default void submitModelPart(net.minecraft.client.model.ModelPart, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, net.minecraft.client.texture.Sprite, int, net.minecraft.client.render.command.ModelCommandRenderer$CrumblingOverlayCommand);
+  public default void submitModelPart(net.minecraft.client.model.ModelPart, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, net.minecraft.client.texture.Sprite, boolean, boolean);
+  public abstract void submitModelPart(net.minecraft.client.model.ModelPart, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, net.minecraft.client.texture.Sprite, boolean, boolean, int, net.minecraft.client.render.command.ModelCommandRenderer$CrumblingOverlayCommand, int);
+  public default <S> void submitModel(net.minecraft.client.model.Model<? super S>, S, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, int, net.minecraft.client.render.command.ModelCommandRenderer$CrumblingOverlayCommand);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: aload_3
+       4: aload         4
+       6: iload         5
+       8: iload         6
+      10: iconst_m1
+      11: aconst_null
+      12: iload         7
+      14: aload         8
+      16: invokeinterface #86,  11          // InterfaceMethod submitModel:(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/RenderLayer;IIILnet/minecraft/client/texture/Sprite;ILnet/minecraft/client/render/command/ModelCommandRenderer$CrumblingOverlayCommand;)V
+      21: return
+
+  public default void submitModelPart(net.minecraft.client.model.ModelPart, net.minecraft.client.util.math.MatrixStack, net.minecraft.client.render.RenderLayer, int, int, net.minecraft.client.texture.Sprite);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
