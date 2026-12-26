@@ -1,0 +1,23 @@
+SandFarm - Fabric 1.21.11 (nur Client)
+
+BAUEN
+GitHub baut bei jedem Push in den Branch "sandfarm" die JAR
+und legt sie in den Branch "sandfarm-build".
+
+INSTALLIEREN
+Fabric Loader fuer 1.21.11 installieren, dann sandfarm-1.0.0.jar und
+Fabric API in den Ordner .minecraft/mods legen.
+
+BENUTZEN
+Schaufel in die Hotbar, Taste J = an/aus (in den Steuerungsoptionen aenderbar).
+Einstellungen: config/sandfarm.properties (entsteht beim ersten Start).
+
+ABLAUF
+Sand in der Naehe suchen -> hinlaufen -> abbauen -> einsammeln.
+Kein Sand mehr -> /rtp. Inventar voll -> /sell all.
+Stoppt bei Schaden, wenig Leben, 3x fehlgeschlagenem /rtp oder wenn
+das Inventar nach dem Verkaufen noch voll ist.
+/sell all verkauft je nach Server ALLES Verkaufbare - vorher pruefen.
+Oeffnet dein /rtp oder /sell ein Menue, pausiert die Mod, bis es zu ist.
+
+Viele Server verbieten Bots/Makros. Regeln vorher lesen.

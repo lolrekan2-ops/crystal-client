@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "sandfarm",
+  "version": "1.0.0",
+  "name": "SandFarm",
+  "description": "Farmt Sand mit /rtp. Taste J.",
+  "environment": "client",
+  "entrypoints": { "client": ["de.sandfarm.SandFarm"] },
+  "mixins": ["sandfarm.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
