@@ -1,0 +1,20 @@
+CrystalFX 1.0.0 - Minecraft 1.21.1 (Fabric)
+
+WICHTIG: Dieser Code wurde noch nicht kompiliert und nicht im Spiel getestet.
+
+JAR bauen mit GitHub (kostenlos)
+1. Auf github.com ein neues Repository anlegen.
+2. Den Inhalt dieses Ordners hochladen. Der Ordner .github muss dabei sein.
+   Er ist manchmal versteckt. Falls er fehlt: "Add file" > "Create new file",
+   Name .github/workflows/build.yml, Inhalt aus der Datei kopieren.
+3. Tab "Actions" > "Mod bauen" > nach dem Lauf unten "crystalfx-mod" laden.
+4. Wird der Lauf rot: die Fehlermeldung kopieren und in den Chat schicken.
+
+Oder am PC: Java 21 und Gradle 8.11.1 installieren, im Ordner "gradle build".
+Die JAR liegt dann in build/libs.
+
+Installieren
+Fabric Loader für 1.21.1 installieren, dann Fabric API und die CrystalFX-JAR
+(ohne "-sources") in den mods-Ordner legen.
+
+Menü im Spiel: rechte Umschalttaste.

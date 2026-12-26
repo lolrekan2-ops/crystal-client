@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "crystalclient",
-  "version": "3.0.0",
-  "name": "Crystal Client",
+  "id": "crystalfx",
+  "version": "1.0.0",
+  "name": "CrystalFX",
+  "description": "Rein optische Anpassungen für PvP",
   "environment": "client",
-  "entrypoints": { "client": ["de.example.crystal.CrystalClient"] },
-  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.18.1", "fabric-api": "*", "java": ">=21" }
+  "entrypoints": { "client": ["de.crystalfx.CrystalFx"] },
+  "mixins": ["crystalfx.mixins.json"],
+  "depends": { "fabricloader": ">=0.16", "minecraft": "1.21.1", "fabric-api": "*" }
 }

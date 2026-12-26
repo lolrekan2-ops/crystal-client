@@ -1,7 +1,7 @@
-name: build
+name: CrystalFX bauen
 on:
   push:
-    branches: [main]
+    branches: [crystalfx]
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,25 +11,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+        with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.2.0
-      - run: gradle build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: crystal-client
-          path: build/libs/*.jar
-      - name: JAR in den Branch "builds" legen
+        with: { gradle-version: '8.11.1' }
+      - name: Bauen
         run: |
-          cp build/libs/crystal-client-*.jar /tmp/
+          set -o pipefail
+          gradle build --stacktrace 2>&1 | tee /tmp/build.log
+      - if: success()
+        uses: actions/upload-artifact@v4
+        with: { name: crystalfx-mod, path: build/libs/*.jar }
+      - name: Ergebnis in eigenen Branch legen
+        if: always()
+        run: |
+          if ls build/libs/crystalfx-1.0.0.jar >/dev/null 2>&1; then cp build/libs/crystalfx-1.0.0.jar /tmp/out.jar; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan builds
+          git checkout -q --orphan crystalfx-builds
           git rm -rfq .
-          cp /tmp/crystal-client-*.jar .
-          git add crystal-client-*.jar
-          git commit -qm "Fertige JAR"
-          git push -f origin builds
+          if [ -f /tmp/out.jar ]; then cp /tmp/out.jar crystalfx-1.0.0.jar; fi
+          tail -n 250 /tmp/build.log > build.log
+          git add -f build.log $(ls crystalfx-1.0.0.jar 2>/dev/null)
+          git commit -qm "Build-Ergebnis"
+          git push -f origin crystalfx-builds
