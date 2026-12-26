@@ -1,11 +1,12 @@
-name: probe
+name: CrystalFX bauen
 on:
   push:
     branches: [crystalfx-1.21.11]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,15 +14,23 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.0' }
-      - run: |
-          rm -rf src
-          gradle build > /tmp/b.log 2>&1 || true
-          bash probe.sh > /tmp/probe.txt 2>&1 || true
+      - name: Bauen
+        run: |
+          set -o pipefail
+          gradle build --stacktrace 2>&1 | tee /tmp/build.log
+      - if: success()
+        uses: actions/upload-artifact@v4
+        with: { name: crystalfx-mod, path: build/libs/*.jar }
+      - name: Ergebnis in eigenen Branch legen
+        if: always()
+        run: |
+          if ls build/libs/crystalfx-1.0.0.jar >/dev/null 2>&1; then cp build/libs/crystalfx-1.0.0.jar /tmp/out.jar; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan crystalfx-probe
+          git checkout -q --orphan crystalfx-builds-1.21.11
           git rm -rfq .
-          cp /tmp/probe.txt /tmp/b.log .
-          git add -f probe.txt b.log
-          git commit -qm probe
-          git push -f origin crystalfx-probe
+          if [ -f /tmp/out.jar ]; then cp /tmp/out.jar crystalfx-1.0.0.jar; fi
+          tail -n 250 /tmp/build.log > build.log
+          git add -f build.log $(ls crystalfx-1.0.0.jar 2>/dev/null)
+          git commit -qm "Build-Ergebnis"
+          git push -f origin crystalfx-builds-1.21.11

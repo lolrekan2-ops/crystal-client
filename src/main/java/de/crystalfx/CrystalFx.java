@@ -1,21 +1,23 @@
 package de.crystalfx;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.client.KeyMapping;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class CrystalFx implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.crystalfx.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.crystalfx"));
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (menu.consumeClick()) mc.setScreen(new MenuScreen());
+        KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.crystalfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
+                KeyBinding.Category.create(Identifier.of("crystalfx", "main"))));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (menu.wasPressed()) client.setScreen(new MenuScreen());
         });
-        HudRenderCallback.EVENT.register((graphics, delta) -> Hud.render(graphics));
+        HudElementRegistry.addLast(Identifier.of("crystalfx", "hud"), (context, tick) -> Hud.render(context));
     }
 }

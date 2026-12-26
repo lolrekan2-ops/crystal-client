@@ -1,16 +1,18 @@
 package de.crystalfx.mixin;
 
-import de.crystalfx.Hud;
-import net.minecraft.client.MouseHandler;
+import de.crystalfx.Config;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import de.crystalfx.Hud;
+import net.minecraft.client.Mouse;
+import net.minecraft.client.input.MouseInput;
 
-@Mixin(MouseHandler.class)
+@Mixin(Mouse.class)
 public class MouseMixin {
-    @Inject(method = "onPress", at = @At("HEAD"))
-    private void cfx$click(long window, int button, int action, int mods, CallbackInfo ci) {
-        if (action == 1) Hud.click(button);
+    @Inject(method = "onMouseButton", at = @At("HEAD"))
+    private void cfx$click(long window, MouseInput input, int action, CallbackInfo ci) {
+        if (action == 1) Hud.click(input.button());
     }
 }

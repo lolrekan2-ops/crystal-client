@@ -1,61 +1,54 @@
 package de.crystalfx.mixin;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import de.crystalfx.Config;
-import de.crystalfx.Tint;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EndCrystalRenderer;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.EndCrystalEntityRenderer;
+import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.decoration.EndCrystalEntity;
 
-@Mixin(EndCrystalRenderer.class)
+@Mixin(EndCrystalEntityRenderer.class)
 public class CrystalMixin {
-    private static final String RENDER = "render(Lnet/minecraft/world/entity/boss/enderdragon/EndCrystal;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V";
+    private static final String RENDER = "render(Lnet/minecraft/client/render/entity/state/EndCrystalEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/render/state/CameraRenderState;)V";
 
     @Inject(method = RENDER, at = @At("HEAD"))
-    private void cfx$start(EndCrystal e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
-        pose.pushPose();
+    private void cfx$start(EndCrystalEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera, CallbackInfo ci) {
+        matrices.push();
         float s = Config.get.crystalSize;
-        pose.scale(s, s, s);
+        matrices.scale(s, s, s);
     }
 
     @Inject(method = RENDER, at = @At("TAIL"))
-    private void cfx$end(EndCrystal e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
-        pose.popPose();
+    private void cfx$end(EndCrystalEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera, CallbackInfo ci) {
+        matrices.pop();
     }
 
-    @ModifyVariable(method = RENDER, at = @At("HEAD"), argsOnly = true)
-    private MultiBufferSource cfx$color(MultiBufferSource buffers) {
+    @Redirect(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/RenderLayer;IIILnet/minecraft/client/render/command/ModelCommandRenderer$CrumblingOverlayCommand;)V"))
+    @SuppressWarnings("unchecked")
+    private void cfx$tint(OrderedRenderCommandQueue queue, Model<?> model, Object state, MatrixStack matrices, RenderLayer layer,
+                          int light, int overlay, int outline, ModelCommandRenderer.CrumblingOverlayCommand crumbling) {
         Config c = Config.get;
-        if (!c.crystalColor) return buffers;
-        return type -> new Tint(buffers.getBuffer(type), c.crystalR, c.crystalG, c.crystalB);
+        int color = c.crystalColor ? 0xFF000000 | (c.crystalR << 16) | (c.crystalG << 8) | c.crystalB : -1;
+        queue.submitModel((Model<Object>) model, state, matrices, layer, light, overlay, color, (Sprite) null, outline, crumbling);
     }
 
-    @ModifyVariable(method = RENDER, at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private int cfx$glow(int light) {
-        return Config.get.crystalGlow ? 0xF000F0 : light;
+    @Inject(method = "updateRenderState(Lnet/minecraft/entity/decoration/EndCrystalEntity;Lnet/minecraft/client/render/entity/state/EndCrystalEntityRenderState;F)V", at = @At("TAIL"))
+    private void cfx$state(EndCrystalEntity entity, EndCrystalEntityRenderState state, float tick, CallbackInfo ci) {
+        if (Config.get.crystalGlow) state.light = 0xF000F0;
+        if (!Config.get.crystalBase) state.baseVisible = false;
     }
 
-    @ModifyConstant(method = RENDER, constant = @Constant(floatValue = 3.0F))
-    private float cfx$spin(float speed) {
-        return speed * Config.get.crystalSpin;
-    }
-
-    @Redirect(method = RENDER, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/boss/enderdragon/EndCrystal;showsBottom()Z"))
-    private boolean cfx$base(EndCrystal crystal) {
-        return Config.get.crystalBase && crystal.showsBottom();
-    }
-
-    @Inject(method = "getY", at = @At("RETURN"), cancellable = true)
-    private static void cfx$bob(EndCrystal e, float partial, CallbackInfoReturnable<Float> cir) {
+    @Inject(method = "getYOffset", at = @At("RETURN"), cancellable = true)
+    private static void cfx$bob(float age, CallbackInfoReturnable<Float> cir) {
         cir.setReturnValue(-1.4F + (cir.getReturnValueF() + 1.4F) * Config.get.crystalBob);
     }
 }

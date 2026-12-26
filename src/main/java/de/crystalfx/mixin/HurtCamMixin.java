@@ -1,17 +1,17 @@
 package de.crystalfx.mixin;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import de.crystalfx.Config;
-import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 
 @Mixin(GameRenderer.class)
 public class HurtCamMixin {
-    @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
-    private void cfx$hurt(PoseStack pose, float partial, CallbackInfo ci) {
+    @Inject(method = "tiltViewWhenHurt", at = @At("HEAD"), cancellable = true)
+    private void cfx$hurt(MatrixStack matrices, float tick, CallbackInfo ci) {
         if (Config.get.noHurtCam) ci.cancel();
     }
 }

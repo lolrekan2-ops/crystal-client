@@ -1,26 +1,26 @@
 package de.crystalfx.mixin;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import de.crystalfx.Config;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.Hand;
 
-@Mixin(ItemInHandRenderer.class)
+@Mixin(HeldItemRenderer.class)
 public class HandMixin {
-    @Inject(method = "renderArmWithItem",
-            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0, shift = At.Shift.AFTER))
-    private void cfx$lower(AbstractClientPlayer player, float partial, float pitch, InteractionHand hand, float swing,
-                           ItemStack stack, float equip, PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
-        float down = stack.is(Items.SHIELD) ? Config.get.shieldLower
-                : hand == InteractionHand.OFF_HAND ? Config.get.offhandLower : 0f;
-        pose.translate(0f, -down, 0f);
+    @Inject(method = "renderFirstPersonItem",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;push()V", ordinal = 0, shift = At.Shift.AFTER))
+    private void cfx$lower(AbstractClientPlayerEntity player, float tick, float pitch, Hand hand, float swing, ItemStack stack,
+                           float equip, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
+        float down = stack.isOf(Items.SHIELD) ? Config.get.shieldLower
+                : hand == Hand.OFF_HAND ? Config.get.offhandLower : 0f;
+        matrices.translate(0f, -down, 0f);
     }
 }

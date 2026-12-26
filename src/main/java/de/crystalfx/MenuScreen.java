@@ -1,10 +1,10 @@
 package de.crystalfx;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.widget.SliderWidget;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -15,7 +15,7 @@ public class MenuScreen extends Screen {
     private int row;
 
     public MenuScreen() {
-        super(Component.literal("CrystalFX"));
+        super(Text.literal("CrystalFX"));
     }
 
     @Override
@@ -24,10 +24,10 @@ public class MenuScreen extends Screen {
         row = 0;
         for (int i = 0; i < TABS.length; i++) {
             int index = i;
-            Button b = Button.builder(Component.literal(TABS[i]), x -> { tab = index; rebuildWidgets(); })
-                    .bounds(width / 2 - 200 + i * 80, 20, 78, 20).build();
+            ButtonWidget b = ButtonWidget.builder(Text.literal(TABS[i]), x -> { tab = index; clearAndInit(); })
+                    .dimensions(width / 2 - 200 + i * 80, 20, 78, 20).build();
             b.active = i != tab;
-            addRenderableWidget(b);
+            addDrawableChild(b);
         }
         switch (tab) {
             case 0 -> {
@@ -89,14 +89,14 @@ public class MenuScreen extends Screen {
 
     private void toggle(String name, BooleanSupplier get, Consumer<Boolean> set) {
         int x = nextX(), y = nextY();
-        addRenderableWidget(Button.builder(label(name, get.getAsBoolean()), b -> {
+        addDrawableChild(ButtonWidget.builder(label(name, get.getAsBoolean()), b -> {
             set.accept(!get.getAsBoolean());
             b.setMessage(label(name, get.getAsBoolean()));
-        }).bounds(x, y, 150, 20).build());
+        }).dimensions(x, y, 150, 20).build());
     }
 
-    private static Component label(String name, boolean on) {
-        return Component.literal(name + ": " + (on ? "§aAN" : "§cAUS"));
+    private static Text label(String name, boolean on) {
+        return Text.literal(name + ": " + (on ? "§aAN" : "§cAUS"));
     }
 
     private void slider(String name, int start, Consumer<Integer> set) {
@@ -106,7 +106,7 @@ public class MenuScreen extends Screen {
     private void slider(String name, float min, float max, float start, Consumer<Float> set) {
         int x = nextX(), y = nextY();
         double pos = Math.max(0, Math.min(1, (start - min) / (max - min)));
-        addRenderableWidget(new AbstractSliderButton(x, y, 150, 20, Component.empty(), pos) {
+        addDrawableChild(new SliderWidget(x, y, 150, 20, Text.empty(), pos) {
             { updateMessage(); }
 
             private float current() { return (float) (min + value * (max - min)); }
@@ -114,7 +114,7 @@ public class MenuScreen extends Screen {
             @Override
             protected void updateMessage() {
                 String text = max > 5 ? String.valueOf(Math.round(current())) : String.format("%.2f", current());
-                setMessage(Component.literal(name + ": " + text));
+                setMessage(Text.literal(name + ": " + text));
             }
 
             @Override
@@ -123,17 +123,17 @@ public class MenuScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+    public void render(DrawContext g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
-        g.drawCenteredString(font, title, width / 2, 7, 0xFFFFFFFF);
+        g.drawCenteredTextWithShadow(textRenderer, title, width / 2, 7, 0xFFFFFFFF);
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         Config.save();
-        super.onClose();
+        super.close();
     }
 
     @Override
-    public boolean isPauseScreen() { return false; }
+    public boolean shouldPause() { return false; }
 }

@@ -1,28 +1,29 @@
 package de.crystalfx.mixin;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import de.crystalfx.Config;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ScreenEffectRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.gui.hud.InGameOverlayRenderer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.util.math.MatrixStack;
 
-@Mixin(ScreenEffectRenderer.class)
+@Mixin(InGameOverlayRenderer.class)
 public class FireMixin {
-    @Inject(method = "renderFire", at = @At("HEAD"), cancellable = true)
-    private static void cfx$start(Minecraft mc, PoseStack pose, CallbackInfo ci) {
+    @Inject(method = "renderFireOverlay", at = @At("HEAD"), cancellable = true)
+    private static void cfx$start(MatrixStack matrices, VertexConsumerProvider consumers, Sprite sprite, CallbackInfo ci) {
         if (Config.get.fireHidden) {
             ci.cancel();
             return;
         }
-        pose.pushPose();
-        pose.translate(0f, -Config.get.fireLower, 0f);
+        matrices.push();
+        matrices.translate(0f, -Config.get.fireLower, 0f);
     }
 
-    @Inject(method = "renderFire", at = @At("TAIL"))
-    private static void cfx$end(Minecraft mc, PoseStack pose, CallbackInfo ci) {
-        pose.popPose();
+    @Inject(method = "renderFireOverlay", at = @At("TAIL"))
+    private static void cfx$end(MatrixStack matrices, VertexConsumerProvider consumers, Sprite sprite, CallbackInfo ci) {
+        matrices.pop();
     }
 }

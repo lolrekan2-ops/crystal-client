@@ -7,5 +7,5 @@
   "environment": "client",
   "entrypoints": { "client": ["de.crystalfx.CrystalFx"] },
   "mixins": ["crystalfx.mixins.json"],
-  "depends": { "fabricloader": ">=0.16", "minecraft": "1.21.1", "fabric-api": "*" }
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "fabric-api": "*" }
 }

@@ -1,24 +1,24 @@
 package de.crystalfx.mixin;
 
 import de.crystalfx.Config;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.client.render.RenderTickCounter;
 
-@Mixin(Gui.class)
+@Mixin(InGameHud.class)
 public class CrosshairMixin {
     @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
-    private void cfx$cross(GuiGraphics g, DeltaTracker delta, CallbackInfo ci) {
+    private void cfx$cross(DrawContext g, RenderTickCounter tick, CallbackInfo ci) {
         Config c = Config.get;
-        Minecraft mc = Minecraft.getInstance();
-        if (!c.crosshair || !mc.options.getCameraType().isFirstPerson()) return;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!c.crosshair || !mc.options.getPerspective().isFirstPerson()) return;
         ci.cancel();
-        int x = g.guiWidth() / 2, y = g.guiHeight() / 2;
+        int x = g.getScaledWindowWidth() / 2, y = g.getScaledWindowHeight() / 2;
         int color = 0xFF000000 | (c.crossR << 16) | (c.crossG << 8) | c.crossB;
         g.fill(x - c.crossGap - c.crossSize, y, x - c.crossGap, y + 1, color);
         g.fill(x + c.crossGap + 1, y, x + c.crossGap + 1 + c.crossSize, y + 1, color);

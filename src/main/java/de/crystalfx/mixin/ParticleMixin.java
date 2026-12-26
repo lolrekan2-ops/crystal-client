@@ -1,22 +1,23 @@
 package de.crystalfx.mixin;
 
 import de.crystalfx.Config;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleTypes;
 
-@Mixin(ParticleEngine.class)
+@Mixin(ParticleManager.class)
 public class ParticleMixin {
-    @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
-    private void cfx$boom(ParticleOptions options, double x, double y, double z, double dx, double dy, double dz,
+    @Inject(method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;",
+            at = @At("HEAD"), cancellable = true)
+    private void cfx$boom(ParticleEffect effect, double x, double y, double z, double dx, double dy, double dz,
                           CallbackInfoReturnable<Particle> cir) {
         if (Config.get.noExplosions
-                && (options.getType() == ParticleTypes.EXPLOSION || options.getType() == ParticleTypes.EXPLOSION_EMITTER)) {
+                && (effect.getType() == ParticleTypes.EXPLOSION || effect.getType() == ParticleTypes.EXPLOSION_EMITTER)) {
             cir.setReturnValue(null);
         }
     }

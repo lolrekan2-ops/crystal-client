@@ -1,18 +1,20 @@
 package de.crystalfx.mixin;
 
 import de.crystalfx.Config;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.SkyRendering;
+import net.minecraft.client.render.state.SkyRenderState;
+import net.minecraft.client.world.ClientWorld;
 
-@Mixin(ClientLevel.class)
+@Mixin(SkyRendering.class)
 public class SkyMixin {
-    @Inject(method = "getSkyColor", at = @At("HEAD"), cancellable = true)
-    private void cfx$sky(Vec3 pos, float partial, CallbackInfoReturnable<Vec3> cir) {
+    @Inject(method = "updateRenderState", at = @At("TAIL"))
+    private void cfx$sky(ClientWorld world, float tick, Camera camera, SkyRenderState state, CallbackInfo ci) {
         Config c = Config.get;
-        if (c.skyColor) cir.setReturnValue(new Vec3(c.skyR / 255.0, c.skyG / 255.0, c.skyB / 255.0));
+        if (c.skyColor) state.skyColor = 0xFF000000 | (c.skyR << 16) | (c.skyG << 8) | c.skyB;
     }
 }
